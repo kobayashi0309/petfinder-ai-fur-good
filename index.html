@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawSponsor — Long-Stay Spotlight</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #faf7f2; color: #263238; }
+  header { background: #2e7d32; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 4px 0 0; opacity: .9; font-size: 14px; }
+  main { max-width: 880px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; }
+  .card { background: #fff; border-radius: 10px; padding: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  label { display: block; font-size: 13px; margin: 8px 0 2px; color: #546e7a; }
+  input, select, textarea { width: 100%; padding: 7px; border: 1px solid #cfd8dc; border-radius: 6px; box-sizing: border-box; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  button { background: #2e7d32; color: #fff; border: 0; padding: 10px 18px; border-radius: 8px; font-size: 15px; cursor: pointer; }
+  button.secondary { background: #eceff1; color: #37474f; }
+  .score { font-size: 40px; font-weight: 700; }
+  .bar { height: 14px; background: #eceff1; border-radius: 7px; overflow: hidden; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, #66bb6a, #ffa726, #ef5350); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { padding: 5px 4px; border-bottom: 1px solid #eceff1; text-align: left; }
+  .muted { color: #78909c; font-size: 13px; }
+  #status { font-size: 13px; color: #78909c; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🐾 PawSponsor — Long-Stay Spotlight</h1>
+  <p>We predict which shelter pets are likely to wait 100+ days for adoption — and put them first, with a sponsor page that shows exactly what your money feeds.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Describe a pet listing</h2>
+    <p class="muted">Or pick a sample:
+      <button class="secondary" type="button" data-sample="0">Senior dog, few photos</button>
+      <button class="secondary" type="button" data-sample="1">Kitten, many photos</button>
+      <button class="secondary" type="button" data-sample="2">Adult cat, no fee</button>
+    </p>
+    <form id="pet-form">
+      <div class="grid">
+        <div><label>Pet name (optional)</label><input id="f-name" type="text" placeholder="e.g. Momo"></div>
+        <div><label>Type</label><select id="f-Type"><option value="1">Dog</option><option value="2">Cat</option></select></div>
+        <div><label>Breed code (PetFinder breed id, 0 = mixed/unknown)</label><input id="f-Breed1" type="number" value="0" min="0"></div>
+        <div><label>Second breed code (0 = none)</label><input id="f-Breed2" type="number" value="0" min="0"></div>
+        <div><label>Gender</label><select id="f-Gender"><option value="1">Male</option><option value="2">Female</option><option value="3">Mixed group</option></select></div>
+        <div><label>Age (months)</label><input id="f-Age" type="number" value="12" min="0"></div>
+        <div><label>Primary color code</label><input id="f-Color1" type="number" value="1" min="0"></div>
+        <div><label>Second color code (0 = none)</label><input id="f-Color2" type="number" value="0" min="0"></div>
+        <div><label>Third color code (0 = none)</label><input id="f-Color3" type="number" value="0" min="0"></div>
+        <div><label>Maturity size</label><select id="f-MaturitySize"><option value="0">Not specified</option><option value="1">Small</option><option value="2" selected>Medium</option><option value="3">Large</option><option value="4">Extra large</option></select></div>
+        <div><label>Fur length</label><select id="f-FurLength"><option value="0">Not specified</option><option value="1">Short</option><option value="2" selected>Medium</option><option value="3">Long</option></select></div>
+        <div><label>Vaccinated</label><select id="f-Vaccinated"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+        <div><label>Dewormed</label><select id="f-Dewormed"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+        <div><label>Sterilized</label><select id="f-Sterilized"><option value="1">Yes</option><option value="2">No</option><option value="3">Not sure</option></select></div>
+        <div><label>Health</label><select id="f-Health"><option value="0">Not specified</option><option value="1" selected>Healthy</option><option value="2">Minor injury</option><option value="3">Serious injury</option></select></div>
+        <div><label>State code</label><input id="f-State" type="number" value="41326" min="0"></div>
+        <div><label>Quantity (pets in this listing)</label><input id="f-Quantity" type="number" value="1" min="1"></div>
+        <div><label>Adoption fee (MYR)</label><input id="f-Fee" type="number" value="0" min="0"></div>
+        <div><label>Number of photos</label><input id="f-PhotoAmt" type="number" value="3" min="0"></div>
+        <div><label>Number of videos</label><input id="f-VideoAmt" type="number" value="0" min="0"></div>
+      </div>
+      <label>Description</label>
+      <textarea id="f-desc" rows="3" placeholder="Tell this pet's story..."></textarea>
+      <p><button type="submit">Predict long-stay risk</button> <span id="status">loading model…</span></p>
+    </form>
+  </section>
+
+  <section class="card" id="result-card" hidden>
+    <h2>2. Long-stay risk</h2>
+    <div class="score" id="score">–</div>
+    <div class="bar"><div id="score-bar" style="width:0%"></div></div>
+    <p id="score-note"></p>
+    <h3>What drives this score</h3>
+    <ul id="factors"></ul>
+  </section>
+
+  <section class="card" id="sponsor-card" hidden>
+    <h2>3. Sponsor page (auto-generated)</h2>
+    <div id="sponsor-body"></div>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <p class="muted">A LightGBM model trained on 14,993 historical PetFinder.my listings predicts the probability that a pet is still unadopted after 100 days. The model runs <b>entirely in your browser</b> (ONNX) — hosting and inference cost ≈ $0. High-risk pets get a sponsor page first, with a weekly care-cost breakdown instead of a generic donate button. See <a href="JUDGES.md">JUDGES.md</a> and the benchmark in <span class="mono">metrics.json</span>.</p>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

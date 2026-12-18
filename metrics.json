@@ -1,0 +1,60 @@
+{
+  "target": "AdoptionSpeed==4 (not adopted within 100 days)",
+  "n_train": 14993,
+  "positive_rate": 0.2799,
+  "cv": "StratifiedKFold(5, shuffle, seed=42), out-of-fold",
+  "lightgbm": {
+    "auc": 0.7782,
+    "logloss": 0.4884
+  },
+  "heuristic_age_only_logreg": {
+    "auc": 0.643,
+    "logloss": 0.5873
+  },
+  "naive_constant": {
+    "auc": 0.5,
+    "logloss": 0.5929
+  },
+  "top_features_gain": [
+    [
+      "Age",
+      7369.5
+    ],
+    [
+      "Breed1",
+      4765.0
+    ],
+    [
+      "DescLen",
+      3933.2
+    ],
+    [
+      "PhotoAmt",
+      2992.1
+    ],
+    [
+      "Sterilized",
+      2114.1
+    ],
+    [
+      "Quantity",
+      1697.9
+    ],
+    [
+      "State",
+      1373.7
+    ],
+    [
+      "Fee",
+      1123.1
+    ],
+    [
+      "Breed2",
+      1069.0
+    ],
+    [
+      "MaturitySize",
+      841.3
+    ]
+  ]
+}
